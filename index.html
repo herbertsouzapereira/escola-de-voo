@@ -181,7 +181,7 @@ function next(){ri++;if(ri<PH[st.cur].k)return round();finish()}
 function finish(){stop();st.done[st.cur]=1;save();nav();onTap=null;const last=st.cur==PH.length-1,all=PH.every((p,i)=>st.done[i]);
  B={nest:[50,40],bird:{x:50,y:62,a:90,has:true},walls:[]};draw();$('read').textContent='';
  $('prompt').innerHTML=all||last?`<h2>${all?'Você está pronta para o Blockly!':'Último treino completo!'}</h2><p>Nas fases 7 a 10 os mapas são outros, mas o jeito de pensar é o mesmo:</p><ol><li>Desenhe o caminho com o dedo e conte os trechos.</li><li>Para cada trecho, diga a direção.</li><li>Para cada virada, pergunte: o que mudou? O x, o y ou a minhoca?</li><li>Escreva uma frase “se” para cada trecho. O último fica no “senão”.</li></ol><p>No Blockly, clique na engrenagem azul do bloco “se” para ganhar mais “senão se”.</p><p><a href="https://blockly.games/bird?lang=pt-br&level=7">Abrir a fase 7 do Blockly</a></p>`:`<h2>Fase completa!</h2><p>Você terminou “${PH[st.cur].n}”.</p>`;
- $('ctrl').innerHTML=`<div class="row">${last?'':`<button class="go" id="nx">Ir para: ${PH[st.cur+1].n}</button>`}<button id="rp">Treinar de novo</button></div>`;
+ $('ctrl').innerHTML=`<div class="row"><button id="rp">Treinar de novo</button>${last?'':`<button class="go" id="nx">Ir para: ${PH[st.cur+1].n}</button>`}</div>`;
  if(!last)$('nx').onclick=()=>open(st.cur+1);$('rp').onclick=()=>open(st.cur)}
 $('ctrl').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||q.over)return;const v=q.opts[b.dataset.o][1],ok=q.ans(v);
  if(ok){b.classList.add('right');for(const x of $('ctrl').querySelectorAll('[data-o]'))x.disabled=true;q.after&&q.after(ok,v)}else{b.disabled=true;q.wrong&&q.wrong(v);if(q.opts.length==2)q.after&&q.after(ok,v)}
