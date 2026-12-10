@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de voo</title>
+<meta name="claude:search" content="Jogo educativo em português para crianças aprenderem coordenadas x e y, comparações maior e menor, o bloco e, e se/senão. A criança responde tocando num mapa de 0 a 100 e depois monta programas de blocos para levar um pássaro até a minhoca e o ninho. Treino para o jogo do Pássaro do Blockly Games.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE jogo para uma criança de 11 anos: alegre, claro
+   IDEA escola de voo: o céu aberto em volta do mapa branco do Blockly
+   PICTURE o próprio mapa 0-100, grande, com pássaro, minhoca e ninho desenhados
+   COLOUR céu #8ed8f5, tinta #12324a, vermelho executar #dd4b39, amarelo sol; blocos nas cores do Blockly
+   TYPE Baloo 2 + Nunito; LAYOUT mapa à esquerda, missão e blocos à direita; no celular empilha */
+:root{color-scheme:light dark;--sky:light-dark(#8ed8f5,#12304a);--cloud:light-dark(#b4e7fa,#1a3f5f);--hill:light-dark(#79c267,#1f4f3a);--ink:light-dark(#12324a,#eaf5fb);--card:light-dark(#fff,#1d405c);--soft:light-dark(#e6f5fc,#28506f);--edge:light-dark(#12324a,#8cc4e3);--sun:#ffd23f;--red:#d23f2d;--ok:light-dark(#d9f5cf,#245c3b);--no:light-dark(#ffe3dc,#6b342c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 0,var(--cloud) 0 130px,transparent 131px),radial-gradient(circle at 24% 0,var(--cloud) 0 90px,transparent 91px),radial-gradient(circle at 88% 4%,var(--cloud) 0 110px,transparent 111px),radial-gradient(120% 90px at 30% 100%,var(--hill) 99%,transparent),var(--sky);background-repeat:no-repeat;color:var(--ink);font:500 17px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,button,.num{font-family:"Baloo 2",Nunito,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700}
+p{margin:0 0 10px}
+main,header{max-width:1180px;margin:auto;padding:14px 16px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;padding:0}
+nav button.done{background:var(--sun);color:#12324a}
+nav button[aria-current]{outline:4px solid var(--red);outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);grid-template-areas:"b p" "b c";grid-template-rows:auto 1fr;gap:14px 22px;padding-bottom:110px;align-items:start}
+#prompt{grid-area:p}#boardbox{grid-area:b}#ctrl{grid-area:c}
+.card{background:var(--card);border-radius:18px;padding:16px 18px}
+#board{display:block;width:100%;aspect-ratio:1;background:#fff;border:3px solid var(--edge);border-radius:10px;touch-action:manipulation;cursor:crosshair}
+#board text{font:700 3.6px Nunito,sans-serif;fill:#777a5e}
+#read{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-weight:800;min-height:28px}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;font-size:18px;font-weight:700;padding:6px 16px;background:var(--soft);color:var(--ink)}
+button.go{background:var(--red);color:#fff}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #1466c9;outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.opts button{background:var(--card);border:2px solid var(--edge);min-height:56px;font-size:20px}
+.opts button.right{background:var(--ok)}
+.msg{border-radius:14px;padding:10px 14px;margin:10px 0}.msg.ok{background:var(--ok)}.msg.no{background:var(--no)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:15px}
+.x{color:light-dark(#b3271e,#ffab9f);font-weight:800}.y{color:light-dark(#1b5fb0,#9dcbff);font-weight:800}
+.prog{background:#5b80a5;color:#fff;border-radius:12px;padding:8px 10px;margin-bottom:12px;max-width:520px}
+.br{border-radius:8px;padding:5px 6px;border:3px solid transparent}.br.on{border-color:var(--sun);background:#456688}
+.ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:3px 0}
+.kw{min-width:68px;font-weight:700}
+.bl{background:#7594b4;border-radius:8px;padding:4px 6px;display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+.bl.w{background:#a55b80}.dir{background:#995ba5;border-radius:8px;padding:5px 10px;color:#fff;display:inline-flex;gap:8px;align-items:center;font-weight:700}
+.dir button{background:#ead8ee;color:#2b1230;border-radius:20px;padding:2px 14px}
+.prog select,.prog input{font:700 16px Nunito,sans-serif;min-height:44px;border:0;border-radius:8px;background:#fff;color:#12324a;padding:4px 6px}
+.prog input{width:66px}
+.prog .del{background:#456688;color:#fff;padding:4px 12px;margin-left:auto}
+.tf{font-size:14px;font-weight:800;border-radius:20px;padding:1px 10px;background:#fff;color:#12324a}.tf.t{background:#c9f2b4}.tf.f{background:#ffd0c5}
+fieldset:disabled :disabled{opacity:1}.dial{width:190px;height:190px;background:#fff;border-radius:50%;display:block;margin:6px 0;cursor:pointer;touch-action:none}
+.dial text{font:700 8px Nunito;fill:#12324a;text-anchor:middle}
+ol,ul{margin:6px 0 10px;padding-left:24px}
+a{color:inherit;font-weight:800}
+@media(min-width:821px){#boardbox{position:sticky;top:10px;}}
+@media(max-width:820px){.later{display:none}main{grid-template-columns:minmax(0,1fr);grid-template-areas:"p" "b" "c"}#boardbox{width:100%;max-width:520px;margin:auto}h1{font-size:28px}nav button{width:36px;height:36px;min-height:36px;font-size:16px}.card{padding:12px 14px}}
+</style></head><body>
+<header><h1>Escola de voo</h1><nav id="nav" aria-label="Fases"></nav></header>
+<main>
+<section id="prompt" class="card" aria-live="polite"></section>
+<section id="boardbox"><svg id="board" viewBox="0 0 100 100" tabindex="0" role="application" aria-label="Mapa de 0 a 100. Toque num ponto, ou use as setas e Enter.">
+<defs>
+<g id="bird"><path d="M-5 0-12-3-11 0-12 3Z" fill="#33251c"/><g class="wings"><path id="wing" d="M4-1C5-6 3-10-1-14-3-12-5-11-5-9-7-8-6-5-5-1Z" fill="#5a4030"/><path d="M-3-3-2-11M0-3-1-12M2-3 1-10" stroke="#2c1f17" stroke-width=".5"/><use href="#wing" transform="scale(1 -1)"/><path d="M-3 3-2 11M0 3-1 12M2 3 1 10" stroke="#2c1f17" stroke-width=".5"/></g><ellipse rx="6.5" ry="3.4" fill="#7b5a42"/><path d="M-6 1Q0 5 6 1Q0 2-6 1Z" fill="#4b3526"/><circle cx="7" r="2.6" fill="#8f6b50"/><path d="M9.2-1 12.5 0 9.2 1Z" fill="#f0a029"/><circle cx="7.8" cy="-1.3" r=".6"/><circle cx="7.8" cy="1.3" r=".6"/></g>
+<g id="worm" fill="none" stroke-linecap="round"><path d="M-7 4C-4 4-4 0-1 0S1 3 4 2 5-2 7-5" stroke="#9c4a3f" stroke-width="2.2"/><path d="M-7 3.6C-4 3.6-4-.4-1-.4S1 2.6 4 1.6 4.8-2 6.8-5" stroke="#d88a7a" stroke-width=".7"/></g>
+<g id="nest"><ellipse rx="10" ry="6.6" fill="#8d7444"/><g id="straw" stroke-width=".7" stroke-linecap="round"></g><ellipse rx="6.6" ry="4" fill="#5d4a28"/><g fill="#e7a071" stroke="#b36a3f" stroke-width=".3"><ellipse cx="-2.6" cy=".4" rx="1.8" ry="2.2"/><ellipse cx="2.6" cy=".4" rx="1.8" ry="2.2"/><ellipse cy="-1.4" rx="1.8" ry="2.2"/><ellipse cy="1.6" rx="1.8" ry="2"/></g></g>
+</defs><g id="layer"></g></svg><div id="read" class="num"></div></section>
+<section id="ctrl"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)],shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+{let s=7,h='';for(let i=0;i<70;i++){s=s*16807%2147483647;const a=s%628/100,r=.75+(s%37)/100,b=a+.5;h+=`<path stroke="${['#b79a5e','#6e5930','#d3bb82'][i%3]}" d="M${Math.cos(a)*9*r} ${Math.sin(a)*6*r}L${Math.cos(b)*11*r} ${Math.sin(b)*7.2*r}"/>`}$('straw').innerHTML=h}
+/* ---------- mapas: os do Blockly (só para ler coordenadas) e os "primos" (para voar) ---------- */
+const O7={start:[80,80],a:180,worm:[80,20],nest:[20,20],walls:[[0,70,40,70],[70,50,100,50]]},
+O8={start:[80,25],a:0,nest:[80,75],walls:[[50,75,50,100],[50,0,50,25],[0,50,25,50],[75,50,100,50]]},
+O9={start:[80,75],a:180,worm:[20,20],nest:[80,20],walls:[[0,70,30,100],[80,50,100,50],[40,50,70,0]]},
+O10={start:[20,20],a:90,worm:[80,50],nest:[20,20],walls:[[40,60,60,60],[40,60,60,30],[60,30,100,30]]};
+const M0={start:[20,80],a:0,has:1,nest:[80,20],walls:[[0,50,60,50]]},
+M7={start:[80,80],a:180,worm:[20,80],nest:[20,20],walls:[[70,0,70,40],[50,70,50,100]]},
+M8={start:[25,20],a:0,worm:[25,80],nest:[75,80],walls:[[50,75,50,100],[50,0,50,25],[0,50,25,50],[75,50,100,50]]},
+M9={start:[80,80],a:270,worm:[20,20],nest:[20,80],walls:[[70,0,100,30],[50,80,50,100],[50,40,0,70]]},
+M10={start:[20,20],a:0,worm:[50,80],nest:[20,20],walls:[[60,40,60,60],[60,40,30,60],[30,60,30,100]]};
+/* ---------- tabuleiro ---------- */
+let B={};
+const boardOf=m=>({bird:{x:m.start[0],y:m.start[1],a:m.a,has:!!m.has},worm:m.worm,nest:m.nest,walls:m.walls});
+const regionOf=cs=>{let r=[0,0,100,100];for(const c of cs){if(c.t=='w')continue;const k=c.t=='x'?0:1;if(c.op=='<')r[k+2]=Math.min(r[k+2],c.n);else r[k]=Math.max(r[k],c.n)}return r};
+function draw(){let h='';
+ if(B.shade){const r=regionOf(B.shade);h+=`<rect x="${r[0]}" y="${100-r[3]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="#ffd23f" opacity=".55"/>`}
+ if(B.grid)for(let i=10;i<100;i+=10)h+=`<path d="M${i} 0V100M0 ${i}H100" stroke="#dfe3d2" stroke-width=".3"/>`;
+ for(let i=10;i<100;i+=10){const l=i%20?2:4;h+=`<path d="M${i} 100v-${l}M0 ${100-i}h${l/2+1}" stroke="#a9ab8f" stroke-width=".4"/>`;if(!(i%20))h+=`<text x="${i+.5}" y="97.6">${i}</text><text x=".6" y="${99-i}">${i}</text>`}
+ for(const w of B.walls||[])h+=`<path d="M${w[0]} ${100-w[1]}L${w[2]} ${100-w[3]}" stroke="#ccccb8" stroke-width="2.6" stroke-linecap="round"/>`;
+ if(B.nest)h+=`<use href="#nest" x="${B.nest[0]}" y="${100-B.nest[1]}"/>`;
+ if(B.worm&&!(B.bird&&B.bird.has))h+=`<use href="#worm" x="${B.worm[0]}" y="${100-B.worm[1]}"/>`;
+ if(B.ring)h+=`<circle cx="${B.ring[0]}" cy="${100-B.ring[1]}" r="4" fill="none" stroke="#d23f2d" stroke-width="1"/>`;
+ if(B.bird){const b=B.bird;h+=`<g transform="translate(${b.x} ${100-b.y}) rotate(${-b.a})"><g transform="scale(1 ${b.fl||1})"><use href="#bird" transform="scale(.68)"/></g>${b.has?'<use href="#worm" transform="translate(9.5 0) scale(.42)"/>':''}</g>`}
+ if(B.cross){const [x,y]=B.cross,m=B.cross[2]||'xy';
+  if(m!='y')h+=`<path d="M${x} ${100-y}V100" stroke="#b3271e" stroke-width=".7" stroke-dasharray="2 1"/><text x="${Math.max(6,Math.min(94,x))}" y="91" style="fill:#b3271e;font-size:4.6px;paint-order:stroke;stroke:#fff;stroke-width:1.4px;text-anchor:middle">x = ${x}</text>`;
+  if(m!='x')h+=`<path d="M${x} ${100-y}H0" stroke="#1b5fb0" stroke-width=".7" stroke-dasharray="2 1"/><text x="8" y="${Math.max(6,98.5-y)}" style="fill:#1b5fb0;font-size:4.6px;paint-order:stroke;stroke:#fff;stroke-width:1.4px">y = ${y}</text>`;
+  h+=`<circle cx="${x}" cy="${100-y}" r="1.4" fill="#12324a"/>`}
+ if(B.cur)h+=`<path d="M${B.cur[0]-3} ${100-B.cur[1]}h6m-3-3v6" stroke="#d23f2d" stroke-width=".8"/>`;
+ $('layer').innerHTML=h}
+let onTap=null;
+$('board').addEventListener('click',e=>{const r=$('board').getBoundingClientRect(),k=$('board').clientWidth,o=(r.width-k)/2,f=v=>Math.max(0,Math.min(100,Math.round(v*100/k)));B.cur=null;onTap&&onTap(f(e.clientX-r.left-o),100-f(e.clientY-r.top-o))});
+$('board').addEventListener('keydown',e=>{const d={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!onTap)return;
+ if(d){e.preventDefault();const c=B.cur||[50,50];B.cur=[0,1].map(i=>Math.max(0,Math.min(100,c[i]+d[i])));draw()}else if(e.key=='Enter'&&B.cur)onTap(...B.cur)});
+/* ---------- condições e blocos ---------- */
+const ev=(c,s)=>!c?false:c.t=='w'?!s.has:c.t=='e'?ev(c.a,s)&&ev(c.b,s):c.op=='<'?s[c.t]<c.n:s[c.t]>c.n;
+const X=(op,n)=>({t:'x',op,n}),Y=(op,n)=>({t:'y',op,n}),W={t:'w'},E=(a,b)=>({t:'e',a,b});
+const esc=s=>s.replace('<','&lt;').replace('>','&gt;');
+const txt=c=>!c?'(vazio)':c.t=='w'?'não tem minhocas':c.t=='e'?txt(c.a)+' e '+txt(c.b):`${c.t} ${esc(c.op)} ${c.n}`;
+const bl=c=>c.t=='e'?`<span class="bl">${bl(c.a)} e ${bl(c.b)}</span>`:`<span class="bl ${c.t=='w'?'w':''}">${txt(c)}</span>`;
+const one=c=>`<div class="prog" style="display:inline-block;font-size:20px">${bl(c)}</div>`;
+const progHTML=(p,marks)=>`<div class="prog">${p.rows.map((r,i)=>{const v=marks&&i<=marks.at?`<span class="tf ${i==marks.at?'t':'f'}">${i==marks.at?'verdadeiro':'falso'}</span>`:'';return `<div class="br ${marks&&marks.at==i?'on':''}"><div class="ln"><span class="kw">${i?'senão se':'se'}</span>${bl(r.c)}${v}</div><div class="ln"><span class="kw">faça</span><span class="dir">direção ${r.a}°</span></div></div>`}).join('')}<div class="br ${marks&&marks.at==p.rows.length?'on':''}"><div class="ln"><span class="kw">senão</span><span class="dir">direção ${p.els}°</span></div></div></div>`;
+const activeRow=(p,s)=>{const i=p.rows.findIndex(r=>ev(r.c,s));return i<0?p.rows.length:i};
+const angOf=(p,i)=>i<p.rows.length?p.rows[i].a:p.els;
+/* ---------- física (mesma ideia do Blockly) ---------- */
+const segD=(x,y,w)=>{const dx=w[2]-w[0],dy=w[3]-w[1],t=Math.max(0,Math.min(1,((x-w[0])*dx+(y-w[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-w[0]-t*dx,y-w[1]-t*dy)};
+function step(s,p,m){const i=activeRow(p,s),a=angOf(p,i),r=a*Math.PI/180;s.row=i;s.a=a;s.x=Math.round((s.x+.5*Math.cos(r))*1e6)/1e6;s.y=Math.round((s.y+.5*Math.sin(r))*1e6)/1e6;
+ if(!s.has&&m.worm&&Math.hypot(s.x-m.worm[0],s.y-m.worm[1])<12)s.has=true;
+ if(s.has&&Math.hypot(s.x-m.nest[0],s.y-m.nest[1])<10)return 'win';
+ if(m.walls.some(w=>segD(s.x,s.y,w)<6))return 'wall';
+ if(s.x<0||s.y<0||s.x>100||s.y>100)return 'out';
+ return ++s.n>2400?'loop':''}
+const newS=m=>({x:m.start[0],y:m.start[1],a:m.a,has:!!m.has,n:0,row:-1});
+function simulate(p,m){const s=newS(m);let r;while(!(r=step(s,p,m)));return {r,x:s.x,y:s.y,n:s.n}}
+/* ---------- fases ---------- */
+const xy=(x,y)=>`<span class="x">x = ${x}</span>, <span class="y">y = ${y}</span>`;
+const G=()=>({grid:1,walls:[]});
+const off=(n,g=10)=>{let v;do v=rnd(10,90);while(Math.abs(v-n)<g);return v};
+const tens=(not=[])=>{let v;do v=rnd(1,9)*10;while(not.includes(v));return v};
+const opt4=(x,y)=>{const s=[[x,y]];for(const o of shuf([[100-x,y],[x,100-y],[100-x,100-y]]).concat([[x,(y+30)%100||40],[(x+30)%100||40,y]]).reduce((a,o)=>(a.push(o),a),x!=y?[[y,x]]:[]))if(s.length<4&&!s.some(q=>q[0]==o[0]&&q[1]==o[1]))s.push(o);return shuf(s)};
+const READ=[[O7,[40,70],'a ponta desta parede'],[O8,[80,75],'o ninho'],[O9,[40,50],'a ponta desta parede'],[O10,[80,50],'a minhoca'],[O10,[60,30],'o canto desta parede'],[O7,[70,50],'a ponta desta parede'],[O8,[50,75],'a ponta desta parede'],[O9,[80,20],'o ninho']];
+const why=(c,s)=>c.t=='w'?(s.has?'O pássaro <b>já está</b> com a minhoca, então “não tem minhocas” é falso.':'O pássaro <b>ainda não</b> pegou a minhoca, então “não tem minhocas” é verdadeiro.'):c.t=='e'?`${txt(c.a)} é <b>${ev(c.a,s)?'verdadeiro':'falso'}</b> e ${txt(c.b)} é <b>${ev(c.b,s)?'verdadeiro':'falso'}</b>. O “e” precisa dos dois verdadeiros.`:`O ${c.t} do pássaro é ${s[c.t]}. ${s[c.t]} ${s[c.t]>c.n?'é maior que':'é menor que'} ${c.n}.`;
+const tfQ=(c,s)=>({ask:`<p>Olhe para o pássaro${c.t=='w'||c.t=='e'?' (ele pode estar com a minhoca no bico ou não)':''}. Esta frase é verdadeira ou falsa?</p>${one(c)}`,board:{...G(),bird:{...s,a:0},worm:c.t=='w'||c.t=='e'?[85,12]:null},opts:[['Verdadeiro',true],['Falso',false]],ans:v=>v===ev(c,s),
+ fb:ok=>(ok?'Isso! ':'Ainda não. ')+why(c,s),after:()=>{if(c.t!='w'){B.shade=c.t=='e'?[c.a,c.b]:[c];if(c.t!='e')B.cross=[s.x,s.y,c.t]}}});
+const tapRegion=(c,cs)=>({ask:`<p>Toque num lugar do mapa onde esta frase seria <b>verdadeira</b>:</p>${one(c)}`,board:G(),tap:(x,y)=>{const s={x,y,has:false};B.cross=[x,y];const ok=ev(c,s);if(ok)B.shade=cs;return [ok,(ok?'Certo! Toda a área amarela vale. ':'Aí não vale. ')+why(c,s)]}});
+const shadeQ=(cs,os)=>({ask:'<p>Qual frase é verdadeira <b>só</b> na área amarela?</p>',board:{...G(),shade:cs},opts:shuf(os).map(c=>[txt(c),txt(c)]),ans:v=>v==txt(cs.length>1?E(...cs):cs[0]),fb:ok=>ok?'Perfeito, é essa área mesmo.':'Essa frase pinta outra parte do mapa. Pense: a área fica à esquerda ou à direita? Em cima ou embaixo?'});
+const birdAt=()=>({x:off(50,14),y:off(50,14),has:false});
+function whoQ(i){const P=[{rows:[{c:X('<',30),a:90}],els:0},{rows:[{c:Y('>',70),a:270},{c:X('<',60),a:0}],els:180},{rows:[{c:W,a:0},{c:Y('<',50),a:90}],els:180},{rows:[{c:E(X('>',60),Y('<',40)),a:135},{c:W,a:45}],els:225},{rows:[{c:X('<',80),a:315},{c:Y('<',60),a:0}],els:90}],p=P[i],s=[{x:pick([15,60]),y:40,has:false},{x:30,y:85,has:false},{x:60,y:25,has:true},{x:75,y:pick([20,70]),has:false},{x:40,y:30,has:false}][i],at=activeRow(p,s);
+ return {ask:`<p>O programa lê de cima para baixo e <b>para na primeira frase verdadeira</b>. O pássaro está em ${xy(s.x,s.y)}${s.has?', com a minhoca no bico':p.rows.some(r=>/minhoca/.test(txt(r.c)))?', sem minhoca':''}. Para onde ele vai?</p>${progHTML(p)}`,board:{...G(),bird:{...s,a:0}},opts:[...p.rows.map(r=>r.a),p.els].map(a=>[`direção ${a}°`,a]),ans:v=>v==angOf(p,at),
+ fb:ok=>ok?(at<p.rows.length?`Isso! “${txt(p.rows[at].c)}” é a primeira verdadeira, e o resto nem é lido.`:'Isso! Nenhuma frase era verdadeira, então vale o senão.'):'Confira uma frase por vez, começando pela de cima. Achou uma verdadeira? Pare nela.',after:()=>{$('ask').querySelector('.prog').outerHTML=progHTML(p,{at});flyDemo(angOf(p,at))}}}
+const NAMES={0:'direita',45:'direita e para cima',90:'cima',135:'esquerda e para cima',180:'esquerda',225:'esquerda e para baixo',270:'baixo',315:'direita e para baixo'};
+const compass=()=>`<svg class="dial" viewBox="0 0 100 100" style="cursor:default">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<path d="M50 50L${50+26*Math.cos(r)} ${50-26*Math.sin(r)}" stroke="#995ba5" stroke-width="2"/><text x="${50+37*Math.cos(r)}" y="${53-37*Math.sin(r)}">${a}°</text>`}).join('')}</svg>`;
+let dirs=[];
+const PH=[
+{n:'O x e o y',i:`O <span class="x">x</span> diz o quanto ir para a <b>direita</b>. O <span class="y">y</span> diz o quanto <b>subir</b>. Os dois começam no canto de baixo, à esquerda.`,k:6,q(i){const k=i<3?'x':'y',v=tens(),cur={};return {ask:`<p>Toque em qualquer lugar onde <b class="${k}">${k} = ${v}</b>.</p>`,board:G(),tap:(x,y)=>{const g=k=='x'?x:y;B.cross=[x,y,k];const ok=Math.abs(g-v)<=3;return [ok,ok?`Isso! ${k=='x'?'Toda essa linha em pé tem o mesmo x.':'Toda essa linha deitada tem o mesmo y.'}`:`Aí o ${k} é ${g}. Você precisa ir mais para ${k=='x'?(g<v?'a direita':'a esquerda'):(g<v?'cima':'baixo')}.`]}}}},
+{n:'Ache o ponto',i:'Agora os dois juntos. Ande primeiro para o lado (<span class="x">x</span>), depois suba (<span class="y">y</span>).',k:5,q(){const x=tens(),y=tens([x]);return {ask:`<p>A minhoca se escondeu em ${xy(x,y)}. Toque nela!</p>`,board:G(),tap:(a,b)=>{B.cross=[a,b];const ok=Math.hypot(a-x,b-y)<=5;if(ok)B.worm=[x,y];return [ok,ok?'Achou a minhoca!':Math.hypot(a-y,b-x)<=8?'Quase! Você trocou o x com o y. O x é para o lado, o y é para cima.':`Você tocou em ${xy(a,b)}. ${Math.abs(a-x)>4?`Vá mais para a ${a<x?'direita':'esquerda'}. `:''}${Math.abs(b-y)>4?`Vá mais para ${b<y?'cima':'baixo'}.`:''}`]}}}},
+{n:'Leia o mapa',i:'Estes são os mapas das fases 7 a 10 do Blockly. Saber ler os números deles é meio caminho andado.',k:6,q(i){const [m,[x,y],w]=READ[i];return {ask:`<p>Onde fica <b>${w}</b> (no círculo vermelho)?</p>`,board:{...boardOf(m),ring:[x,y]},opts:opt4(x,y).map(o=>[xy(...o),o.join()]),ans:v=>v==x+','+y,fb:ok=>ok?'Isso mesmo! Veja as linhas até os números.':'Desça do círculo até os números de baixo: esse é o x. Depois vá do círculo para a esquerda: esse é o y.',after:()=>{B.cross=[x,y]}}}},
+{n:'Direções',i:'A direção é um ângulo: <b>0°</b> é para a direita, e o número cresce girando para cima.',k:5,q(i){if(!i)dirs=shuf([45,135,225,315,90,180,270]).slice(0,5);const a=dirs[i],r=a*Math.PI/180,w=[Math.round(50+34*Math.cos(r)),Math.round(50+34*Math.sin(r))];return {ask:`<p>Qual direção leva o pássaro até a minhoca?</p>${i<2?compass():'<p class="small">Agora sem a rosa dos ventos. Lembre: 0° é direita, 90° é cima.</p>'}`,board:{bird:{x:50,y:50,a:0},worm:w},opts:shuf([a,(a+180)%360,(a+90)%360,(a+270)%360]).map(v=>[v+'°',v]),ans:v=>v==a,fb:(ok,v)=>`${v}° vai para ${v==0||v==180?'a ':''}${NAMES[v]}. ${ok?'Pegou!':'A minhoca está em outro lado.'}`,after:(ok,v)=>flyDemo(v),wrong:v=>flyDemo(v)}}},
+{n:'Maior ou menor',i:'<b>&lt;</b> é “menor que” e <b>&gt;</b> é “maior que”. A boca aberta fica sempre virada para o número maior: 20 &lt; 50 e 80 &gt; 50.',k:7,q(i){if(i==3||i==6)return tfQ(W,{x:rnd(20,60),y:rnd(30,80),has:i==3});const k=i%2?'y':'x',n=pick([30,50,70]),s={x:off(k=='x'?n:0),y:off(k=='y'?n:0),has:false};return tfQ({t:k,op:pick(['<','>']),n},s)}},
+{n:'Onde é verdade?',i:'Uma comparação divide o mapa em dois. Com <span class="x">x</span>, divide em esquerda e direita. Com <span class="y">y</span>, em baixo e cima.',k:6,q(i){const n=pick([30,50,70]),k=i%2?'y':'x',c={t:k,op:pick(['<','>']),n};return i<3?tapRegion(c,[c]):shadeQ([c],[X('<',n),X('>',n),Y('<',n),Y('>',n)])}},
+{n:'O bloco “e”',i:'O bloco <b>e</b> só é verdadeiro quando as <b>duas</b> frases são verdadeiras ao mesmo tempo. Assim você escolhe só um cantinho do mapa.',k:6,q(i){const cs=[X(pick(['<','>']),50),Y(pick(['<','>']),50)];if(i<2)return tapRegion(E(...cs),cs);if(i<4)return shadeQ(cs,[E(X('<',50),Y('<',50)),E(X('>',50),Y('<',50)),E(X('<',50),Y('>',50)),E(X('>',50),Y('>',50))]);return tfQ(E(W,X(pick(['<','>']),50)),{...birdAt(),has:i==5})}},
+{n:'Quem manda?',i:'O programa <b>se / senão se / senão</b> é lido de novo o tempo todo, muitas vezes por segundo, enquanto o pássaro voa.',k:5,q:whoQ},
+{n:'Voo de aquecimento',m:M0,rows:1,max:2,i:'O pássaro já está com a minhoca. Leve-o até o ninho sem bater na parede.',h:['Com um único “se” e um “senão”, o pássaro pode fazer uma curva. Onde no mapa ele deve virar?','Até lá, ele voa para a direita. O que muda enquanto ele voa para a direita: o x ou o y?','Monte uma frase que seja verdadeira antes da curva e falsa depois dela.']},
+{n:'Treino para a fase 7 do Blockly',m:M7,rows:2,max:4,i:'Agora com “senão se”: pegue a minhoca e volte para o ninho.',h:['Toque no mapa e desenhe o caminho com o dedo: são três trechos. Quantas direções você vai precisar?','Primeiro o pássaro passa entre as duas paredes. Qual número, x ou y, mostra que ele já passou?','A frase de cima vale até passar. Depois dela, o que é diferente entre ir até a minhoca e ir para o ninho? Há um bloco rosa para isso.']},
+{n:'Treino para a fase 8 do Blockly',m:M8,rows:3,max:5,and:1,i:'Quatro paredes formam uma cruz. Tente usar o bloco <b>e</b> em pelo menos uma frase.',h:['Passe pelo meio da cruz duas vezes: uma para ir até a minhoca, outra para ir ao ninho. Quantos trechos são?','Para cada trecho, responda: o pássaro tem minhoca? Em que metade do mapa ele está?','Junte as duas respostas com o bloco “e”. As frases mais exigentes ficam em cima; o “senão” fica com o último trecho.']},
+{n:'Treino para a fase 9 do Blockly',m:M9,rows:3,max:6,and:1,i:'A parede inclinada está no caminho. Dê a volta nela na ida e na volta.',h:['Toque na ponta direita da parede inclinada e veja o x e o y dela. O pássaro precisa passar a mais de 6 de distância.','Na ida: desça, depois vá para a esquerda. Em que y é bom virar? Não esqueça de dizer que ele ainda não tem minhocas.','Na volta: direita, sobe, esquerda. Em cada virada, veja qual número acabou de mudar, e use a direção de 15 em 15 graus.']},
+{n:'Treino para a fase 10 do Blockly',m:M10,rows:4,max:7,and:1,i:'O ninho é o ponto de partida. Dê a volta na parede, pegue a minhoca e volte.',h:['Divida em duas viagens: a ida (não tem minhocas) e a volta (tem). Escreva primeiro só a ida e teste.','Na ida são três trechos: direita, cima, esquerda. Se uma frase continua verdadeira quando não devia, suba a outra frase na lista.','Quando as frases “não tem minhocas e…” ficam em cima, o que sobra embaixo é só a volta. Nela, descer vem antes de ir para a esquerda.']}];
+/* ---------- estado ---------- */
+let st={cur:0,done:{},prog:{}};
+try{const o=JSON.parse(localStorage.getItem('escola-de-voo'));if(o&&o.done)st={...st,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem('escola-de-voo',JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+let raf=0,q,ri=0;
+const stop=()=>{cancelAnimationFrame(raf);raf=0};
+function nav(){$('nav').innerHTML=PH.map((p,i)=>`<button data-p="${i}" class="${st.done[i]?'done':''}" ${i==st.cur?'aria-current="step"':''} title="${p.n}" aria-label="Fase ${i+1}: ${p.n}${st.done[i]?', completa':''}">${i+1}</button>`).join('')}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.p)};
+function open(i){stop();st.cur=i;save();nav();ri=0;$('read').textContent='';PH[i].m?mission():round()}
+function flyDemo(a){stop();const b=B.bird,x0=50,s={x:q.board.bird.x,y:q.board.bird.y};let k=0;const f=()=>{k+=calm?24:.8;const r=a*Math.PI/180;b.a=a;b.x=s.x+Math.min(k,24)*Math.cos(r);b.y=s.y+Math.min(k,24)*Math.sin(r);draw();if(k<24)raf=requestAnimationFrame(f)};f()}
+/* ---------- fases de perguntas ---------- */
+function round(){stop();const p=PH[st.cur];q=p.q(ri);q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};
+ $('prompt').innerHTML=`<h2>${p.n}</h2><p class="${ri?"later":""}">${p.i}</p><p class="small num">Pergunta ${ri+1} de ${p.k}</p><div id="ask">${q.ask}</div>`;
+ $('ctrl').innerHTML=`<div class="opts">${(q.opts||[]).map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join('')}</div><div id="msg" aria-live="polite"></div>`;
+ onTap=q.tap?(x,y)=>{if(q.over)return;const [ok,m]=q.tap(x,y);draw();say(ok,m)}:null;draw()}
+function say(ok,m){$('msg').innerHTML=`<div class="msg ${ok?'ok':'no'}">${m}</div>${ok?'<button class="go" id="next">Próxima</button>':''}`;if(ok){q.over=true;$('next').onclick=next;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}}
+function next(){ri++;if(ri<PH[st.cur].k)return round();finish()}
+function finish(){stop();st.done[st.cur]=1;save();nav();onTap=null;const last=st.cur==PH.length-1,all=PH.every((p,i)=>st.done[i]);
+ B={nest:[50,40],bird:{x:50,y:62,a:90,has:true},walls:[]};draw();$('read').textContent='';
+ $('prompt').innerHTML=all||last?`<h2>${all?'Você está pronta para o Blockly!':'Último treino completo!'}</h2><p>Nas fases 7 a 10 os mapas são outros, mas o jeito de pensar é o mesmo:</p><ol><li>Desenhe o caminho com o dedo e conte os trechos.</li><li>Para cada trecho, diga a direção.</li><li>Para cada virada, pergunte: o que mudou? O x, o y ou a minhoca?</li><li>Escreva uma frase “se” para cada trecho. O último fica no “senão”.</li></ol><p>No Blockly, clique na engrenagem azul do bloco “se” para ganhar mais “senão se”.</p><p><a href="https://blockly.games/bird?lang=pt-br&level=7">Abrir a fase 7 do Blockly</a></p>`:`<h2>Fase completa!</h2><p>Você terminou “${PH[st.cur].n}”.</p>`;
+ $('ctrl').innerHTML=`<div class="row">${last?'':`<button class="go" id="nx">Ir para: ${PH[st.cur+1].n}</button>`}<button id="rp">Treinar de novo</button></div>`;
+ if(!last)$('nx').onclick=()=>open(st.cur+1);$('rp').onclick=()=>open(st.cur)}
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||q.over)return;const v=q.opts[b.dataset.o][1],ok=q.ans(v);
+ if(ok){b.classList.add('right');for(const x of $('ctrl').querySelectorAll('[data-o]'))x.disabled=true;q.after&&q.after(ok,v)}else{b.disabled=true;q.wrong&&q.wrong(v);if(q.opts.length==2)q.after&&q.after(ok,v)}
+ draw();say(ok,q.fb(ok,v))});
+/* ---------- missões de voo ---------- */
+let P,map,S,running=false,paused=false,slow=false,dialAt=null,hint=0,note='';
+function mission(){const p=PH[st.cur];map=p.m;P=st.prog[st.cur]||(st.prog[st.cur]={rows:Array.from({length:p.rows},()=>({c:null,a:90})),els:90});dialAt=null;hint=0;note='';
+ $('prompt').innerHTML=`<h2>${p.n}</h2><p>${p.i}</p><p class="small">Toque no mapa para descobrir o x e o y de qualquer ponto.</p>`;
+ onTap=(x,y)=>{if(running)return;B.cross=[x,y];draw()};reset()}
+function reset(){stop();running=paused=false;S=newS(map);B=boardOf(map);draw();read();edit()}
+function read(){$('read').innerHTML=`<span class="x">x = ${Math.round(S.x)}</span><span class="y">y = ${Math.round(S.y)}</span><span>${S.has?'com minhoca':'não tem minhocas'}</span>`}
+const sel=(path,val,opts)=>`<select data-c="${path}" aria-label="Condição">${opts.map(o=>`<option value="${o[0]}" ${o[0]==val?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+function slot(c,path,and){const o=[['','escolha…'],['w','não tem minhocas'],['x','x'],['y','y']];if(and)o.push(['e','… e …']);
+ let h=sel(path+'.t',c?c.t:'',o);if(c&&(c.t=='x'||c.t=='y'))h+=sel(path+'.op',c.op,[['<','&lt;'],['>','&gt;']])+`<input type="number" min="0" max="100" data-c="${path}.n" value="${c.n}" aria-label="Número">`;
+ if(c&&c.t=='e')h+=`<span class="bl">${slot(c.a,path+'.a')}</span> e <span class="bl">${slot(c.b,path+'.b')}</span>`;return h}
+const dial=(a,i)=>dialAt===i?`<svg class="dial" data-dial="${i}" viewBox="0 0 100 100">${Array.from({length:24},(_,k)=>{const r=k*15*Math.PI/180,l=k%3?45:42;return `<path d="M${50+l*Math.cos(r)} ${50-l*Math.sin(r)}L${50+49*Math.cos(r)} ${50-49*Math.sin(r)}" stroke="#995ba5"/>`+(k%6?'':`<text x="${50+34*Math.cos(r)}" y="${53-34*Math.sin(r)}">${k*15}°</text>`)}).join('')}<path d="M50 50L${50+40*Math.cos(a*Math.PI/180)} ${50-40*Math.sin(a*Math.PI/180)}" stroke="#d23f2d" stroke-width="3" stroke-linecap="round"/></svg>`:'';
+function edit(){const p=PH[st.cur],dir=(a,i)=>`<span class="dir">direção <button data-d="${i}" aria-label="Mudar direção, agora ${a} graus">${a}°</button></span>`;
+ $('ctrl').innerHTML=`<div class="row"><button class="go" id="run">${running?'Reiniciar':'Executar o programa'}</button>${running?`<button id="pause">${paused?'Continuar':'Pausar'}</button>`:`<button id="add" ${P.rows.length>=p.max?'disabled':''}>Mais um “senão se”</button><button id="hint">Dica</button>`}<label class="row small"><input type="checkbox" id="slow" ${slow?'checked':''} style="width:22px;height:22px"> voar devagar</label></div><div id="msg" aria-live="polite">${note}</div><fieldset style="border:0;padding:0;margin:12px 0 0" ${running?'disabled':''}><div class="prog">${P.rows.map((r,i)=>`<div class="br" data-r="${i}"><div class="ln"><span class="kw">${i?'senão se':'se'}</span><span class="bl">${slot(r.c,i+'',p.and)}</span><span class="tf" hidden></span></div><div class="ln"><span class="kw">faça</span>${dir(r.a,i)}${P.rows.length>1?`${i?`<button class="del" data-up="${i}" aria-label="Subir esta frase">Subir</button>`:''}<button class="del" ${i?'style="margin-left:0"':''} data-x="${i}" aria-label="Apagar esta frase">Apagar</button>`:''}</div>${dial(r.a,i)}</div>`).join('')}<div class="br" data-r="${P.rows.length}"><div class="ln"><span class="kw">senão</span>${dir(P.els,P.rows.length)}</div>${dial(P.els,P.rows.length)}</div></div></fieldset>`;
+ $('run').onclick=()=>{if(running)return reset();run()};$('slow').onchange=e=>slow=e.target.checked;
+ if(running)$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Continuar':'Pausar';if(!paused)loop()};
+ else{$('add').onclick=()=>{P.rows.push({c:null,a:90});upd()};$('hint').onclick=()=>{hint=Math.min(hint+1,p.h.length);note=`<div class="msg ok"><b>Dica ${hint} de ${p.h.length}.</b> ${p.h[hint-1]}</div>`;$('msg').innerHTML=note}}}
+function upd(){save();edit()}
+$('ctrl').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;const ks=k.split('.'),f=ks.pop(),mk=t=>t=='w'?{t}:t=='e'?{t,a:null,b:null}:t?{t,op:'<',n:50}:null;let o=P.rows[ks[0]],key='c';if(ks[1]){o=o.c;key=ks[1]}
+ if(f=='t')o[key]=mk(e.target.value);else o[key][f]=f=='n'?Math.max(0,Math.min(100,+e.target.value||0)):e.target.value;upd();document.querySelector(`[data-c="${k}"]`)?.focus()});
+$('ctrl').addEventListener('click',e=>{if(running||!PH[st.cur].m)return;const d=e.target.closest('[data-d]'),x=e.target.closest('[data-x]'),u=e.target.closest('[data-up]'),g=e.target.closest('[data-dial]');
+ if(d){const i=+d.dataset.d;dialAt=dialAt===i?null:i;edit()}else if(x){P.rows.splice(+x.dataset.x,1);dialAt=null;upd()}else if(u){const i=+u.dataset.up;[P.rows[i-1],P.rows[i]]=[P.rows[i],P.rows[i-1]];dialAt=null;upd()}
+ else if(g){const r=g.getBoundingClientRect(),a=Math.atan2(r.top+r.height/2-e.clientY,e.clientX-r.left-r.width/2)*180/Math.PI,v=(Math.round(a/15)*15+360)%360,i=+g.dataset.dial;if(i<P.rows.length)P.rows[i].a=v;else P.els=v;upd()}});
+function run(){note='';dialAt=null;S=newS(map);B=boardOf(map);running=true;paused=false;edit();$('board').scrollIntoView({block:'nearest'});loop()}
+function live(){const at=S.row,pre=S.seen;for(const el of $('ctrl').querySelectorAll('.br')){const i=+el.dataset.r;el.classList.toggle('on',i==at);const t=el.querySelector('.tf');if(t){t.hidden=false;const v=i<at?'f':i==at?'t':'';t.className='tf '+v;t.textContent=v=='t'?'verdadeiro':v=='f'?'falso':'nem leu'}}}
+function loop(){stop();let acc=0,last=performance.now();const f=()=>{if(paused||!running)return;const now=performance.now();acc+=Math.min(now-last,120)/1000*(slow?18:60);last=now;let r='';while(acc>=1&&!r){acc--;r=step(S,P,map)}
+ B.bird={x:S.x,y:S.y,a:S.a,has:S.has,fl:calm?1:.8+.2*Math.sin(S.n/3)};draw();read();live();if(r)end(r);else raf=requestAnimationFrame(f)};f()}
+const hasE=c=>c&&c.t=='e';
+function end(r){stop();running=false;const at=S.row,who=at<P.rows.length?`a frase “${txt(P.rows[at].c)}”`:'o “senão”',pos=xy(Math.round(S.x),Math.round(S.y)),bad=c=>!c||(c.t=='e'&&(bad(c.a)||bad(c.b)));
+ if(r=='win'){st.done[st.cur]=1;save();nav();note=`<div class="msg ok"><b>Chegou ao ninho!</b> ${PH[st.cur].and&&!P.rows.some(q=>hasE(q.c))?'E você conseguiu sem o bloco “e”. Quer tentar uma versão com ele também?':'Seu programa funcionou.'}</div><button class="go" id="fin">Continuar</button>`}
+ else{note=`<div class="msg no"><b>${r=='wall'?'Bateu na parede':r=='out'?'Saiu do mapa':'O pássaro se perdeu e ficou voando sem chegar'}</b> em ${pos}. Quem mandava nessa hora era ${who}, direção ${S.a}°. ${P.rows.some(q=>bad(q.c))?'Há um espaço vazio numa frase, e vazio conta como falso.':r=='loop'?'Duas frases devem estar brigando: uma leva para um lado e a outra traz de volta.':'Ele devia ter virado antes? Ou outra frase devia mandar aí?'}</div>`}
+ edit();S.n=0;live();if($('fin'))$('fin').onclick=finish;$('msg').scrollIntoView({block:'nearest'})}
+const boot=d=>{if(d&&d.done)st={...st,...d};open(PH[st.cur]?st.cur:0)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script></body></html>
