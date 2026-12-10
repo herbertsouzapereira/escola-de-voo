@@ -36,8 +36,10 @@ button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px)}but
 :focus-visible{outline:3px solid #1466c9;outline-offset:2px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .opts button{background:var(--card);border:2px solid var(--edge);min-height:56px;font-size:20px}
-.opts button.right{background:var(--ok)}
+.opts button.right{opacity:1;background:var(--ok)}
 .msg{border-radius:14px;padding:10px 14px;margin:10px 0}.msg.ok{background:var(--ok)}.msg.no{background:var(--no)}
+.later+.small,#prompt .small{margin-bottom:6px}
+#ask{color-scheme:light;background:var(--sun);color:#12324a;border-radius:14px;padding:12px 16px;font-size:20px;line-height:1.35;font-weight:700}#ask p:last-child{margin:0}#ask b{font-weight:800}#ask .prog{font-size:17px;margin-bottom:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .small{font-size:15px}
 .x{color:light-dark(#b3271e,#ffab9f);font-weight:800}.y{color:light-dark(#1b5fb0,#9dcbff);font-weight:800}
@@ -165,18 +167,19 @@ let st={cur:0,done:{},prog:{}};
 try{const o=JSON.parse(localStorage.getItem('escola-de-voo'));if(o&&o.done)st={...st,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem('escola-de-voo',JSON.stringify(st))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>st);
-let raf=0,q,ri=0;
+let raf=0,q,ri=0,qs=[];
 const stop=()=>{cancelAnimationFrame(raf);raf=0};
 function nav(){$('nav').innerHTML=PH.map((p,i)=>`<button data-p="${i}" class="${st.done[i]?'done':''}" ${i==st.cur?'aria-current="step"':''} title="${p.n}" aria-label="Fase ${i+1}: ${p.n}${st.done[i]?', completa':''}">${i+1}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.p)};
-function open(i){stop();st.cur=i;save();nav();ri=0;$('read').textContent='';PH[i].m?mission():round()}
+function open(i){stop();st.cur=i;save();nav();ri=0;qs=[];$('read').textContent='';PH[i].m?mission():round()}
 function flyDemo(a){stop();const b=B.bird,x0=50,s={x:q.board.bird.x,y:q.board.bird.y};let k=0;const f=()=>{k+=calm?24:.8;const r=a*Math.PI/180;b.a=a;b.x=s.x+Math.min(k,24)*Math.cos(r);b.y=s.y+Math.min(k,24)*Math.sin(r);draw();if(k<24)raf=requestAnimationFrame(f)};f()}
 /* ---------- fases de perguntas ---------- */
-function round(){stop();const p=PH[st.cur];q=p.q(ri);q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};
+function round(){stop();const p=PH[st.cur];q=qs[ri]||(qs[ri]=p.q(ri));q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};
  $('prompt').innerHTML=`<h2>${p.n}</h2><p class="${ri?"later":""}">${p.i}</p><p class="small num">Pergunta ${ri+1} de ${p.k}</p><div id="ask">${q.ask}</div>`;
- $('ctrl').innerHTML=`<div class="opts">${(q.opts||[]).map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join('')}</div><div id="msg" aria-live="polite"></div>`;
+ $('ctrl').innerHTML=`<div class="opts">${(q.opts||[]).map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join('')}</div><div id="msg" aria-live="polite"></div><div class="row" id="steps">${ri?'<button id="back">Pergunta anterior</button>':''}</div>`;
+ if(ri)$('back').onclick=()=>{ri--;round()};
  onTap=q.tap?(x,y)=>{if(q.over)return;const [ok,m]=q.tap(x,y);draw();say(ok,m)}:null;draw()}
-function say(ok,m){$('msg').innerHTML=`<div class="msg ${ok?'ok':'no'}">${m}</div>${ok?'<button class="go" id="next">Próxima</button>':''}`;if(ok){q.over=true;$('next').onclick=next;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}}
+function say(ok,m){$('msg').innerHTML=`<div class="msg ${ok?'ok':'no'}">${m}</div>`;if(ok){q.over=true;$('steps').insertAdjacentHTML('beforeend','<button class="go" id="next">'+(ri+1<PH[st.cur].k?'Próxima pergunta':'Terminar a fase')+'</button>');$('next').onclick=next;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}}
 function next(){ri++;if(ri<PH[st.cur].k)return round();finish()}
 function finish(){stop();st.done[st.cur]=1;save();nav();onTap=null;const last=st.cur==PH.length-1,all=PH.every((p,i)=>st.done[i]);
  B={nest:[50,40],bird:{x:50,y:62,a:90,has:true},walls:[]};draw();$('read').textContent='';
