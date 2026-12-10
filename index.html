@@ -45,7 +45,7 @@ button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px)}but
 .opts button.right{opacity:1;background:var(--ok)}
 .msg{border-radius:14px;padding:10px 14px;margin:10px 0}.msg.ok{background:var(--ok)}.msg.no{background:var(--no)}
 .later+.small,#prompt .small{margin-bottom:6px}
-#ask{color-scheme:light;background:var(--sun);color:#12324a;border-radius:14px;padding:12px 16px;font-size:20px;line-height:1.35;font-weight:700}#ask p:last-child{margin:0}#ask b{font-weight:800}#ask .prog{font-size:17px;margin-bottom:0}
+#ask{color-scheme:light;background:var(--sun);color:#12324a;border-radius:14px;padding:12px 16px;font-size:20px;line-height:1.35;font-weight:700}#ask p:last-child{margin:0}#ask b{font-weight:800}#ask ul{margin:0;font-size:18px}#ask .prog{font-size:17px;margin-bottom:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .small{font-size:15px}
 .x{color:light-dark(#b3271e,#ffab9f);font-weight:800}.y{color:light-dark(#1b5fb0,#9dcbff);font-weight:800}
@@ -111,12 +111,17 @@ function draw(){let h='';
   h+=`<circle cx="${x}" cy="${100-y}" r="1.4" fill="#12324a"/>`}
  if(B.cur)h+=`<path d="M${B.cur[0]-3} ${100-B.cur[1]}h6m-3-3v6" stroke="#d23f2d" stroke-width=".8"/>`;
  $('layer').innerHTML=h}
-function turnArt(){const t=B.turn,P=(a,d)=>{const v=a*Math.PI/180;return [50+d*Math.cos(v),50-d*Math.sin(v)]},[ex,ey]=P(t.a,28);let o=`<circle cx="50" cy="50" r="28" fill="#f3f8ea" stroke="#ccccb8" stroke-width=".8"/>`;
+function turnArt(){const t=B.turn,P=(a,d)=>{const v=a*Math.PI/180;return [50+d*Math.cos(v),50-d*Math.sin(v)]},[ex,ey]=P(t.a,28);let o=`<circle cx="50" cy="50" r="28" fill="${t.full?'#ffd23f':'#f3f8ea'}" stroke="#ccccb8" stroke-width=".8"/>`;
  if(t.a)o+=`<path d="M50 50H78A28 28 0 ${t.a>180?1:0} 0 ${ex} ${ey}Z" fill="#ffd23f"/><path d="M78 50A28 28 0 ${t.a>180?1:0} 0 ${ex} ${ey}" fill="none" stroke="#995ba5" stroke-width="1.8"/><path d="M-2.6-3.4 1.4 0-2.6 3.4Z" fill="#995ba5" transform="translate(${ex} ${ey}) rotate(${-t.a-90})"/>`;
  for(let k=0;k<360;k+=45){const [x1,y1]=P(k,27),[x2,y2]=P(k,31),[x,y]=P(k,37.5);o+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#12324a" stroke-width=".7"/>`;if(t.labels.includes(k))o+=`<text x="${x}" y="${y+1.6}" style="text-anchor:middle;font-size:4.6px;fill:#12324a">${k}°</text>`}
- o+=`<path d="M50 50H78" stroke="#12324a" stroke-width=".8" stroke-dasharray="2 1.4"/><path d="M50 50L${ex} ${ey}" stroke="#d23f2d" stroke-width="1"/><text x="4" y="11" style="font-size:9px;fill:#995ba5">${t.hide?'?':t.a+'°'}</text>`;return o}
-const turnTo=a=>{const t=B.turn;t.a=(Math.round(a/15)*15+360)%360;t.hide=q.hidden;B.bird.a=t.a;t.seen.add(Math.round(t.a/45)%8);draw();
- if(q.target==null&&!q.over){if(t.seen.size>7)say(true,'Você deu a volta inteira! O número do ângulo conta <b>o quanto o pássaro girou</b>: começa em 0°, na direita, e cresce girando para cima. A volta toda tem 360°, e aí ele está no começo de novo.');else $('read').textContent=`Lados visitados: ${t.seen.size} de 8`}};
+ if(q&&q.target==null&&!t.a&&!t.full){const [gx,gy]=P(62,33);o+=`<path d="M${P(8,33)}A33 33 0 0 0 ${gx} ${gy}" fill="none" stroke="#995ba5" stroke-width="2.2" stroke-dasharray="3 2"/><path d="M-3.4-4.4 1.8 0-3.4 4.400Z" fill="#995ba5" transform="translate(${gx} ${gy}) rotate(${-152})"/><text x="84" y="13" style="text-anchor:middle;font-size:4.6px;fill:#995ba5">gire para cá</text>`}
+ if(t.full)o+=`<text x="87.5" y="57" style="text-anchor:middle;font-size:4.6px;fill:#12324a">360°</text>`;
+ o+=`<path d="M50 50H78" stroke="#12324a" stroke-width=".8" stroke-dasharray="2 1.4"/><path d="M50 50L${ex} ${ey}" stroke="#d23f2d" stroke-width="1"/><text x="4" y="11" style="font-size:9px;fill:#995ba5">${t.hide?'?':t.full?'360° = 0°':t.a+'°'}</text>`;return o}
+const turnTo=a=>{const t=B.turn,play=q.target==null,g=play?45:15;t.a=(Math.round(a/g)*g+360)%360;t.hide=q.hidden;B.bird.a=t.a;
+ if(play){const d=(t.a/45-t.n%8+8)%8;if(t.p===t.n%8&&d>0&&d<4){t.n=Math.min(8,t.n+d);t.labels=[0,45,90,135,180,225,270,315].filter(k=>k<=t.n*45)}t.p=t.a/45;
+  if(t.n>7){t.a=B.bird.a=0;t.full=true;draw();$('read').textContent='360° é o mesmo que 0°';return say(true,'Volta completa! Você girou <b>ao contrário do relógio</b> e o número foi aumentando <b>de 45 em 45</b>: 0°, 45°, 90°, 135°, 180°, 225°, 270°, 315° e 360°. O pássaro voltou ao começo, porque <b>360° é o mesmo que 0°</b>.')}
+  $('read').textContent=t.n?`${Array.from({length:t.n+1},(_,k)=>k*45+'°').join(', ')}…`:t.a>180?'É para o outro lado! Comece subindo.':''}
+ draw()};
 const turnCheck=()=>{const t=B.turn;if(q.over||q.target==null)return;const d=t.a-q.target;t.hide=false;
  if(Math.abs(d)<=(q.hidden?15:0)){B.bird.a=t.a=q.target;draw();say(true,q.good)}else{draw();say(false,`O pássaro girou ${t.a}°. ${d<0?'Precisa girar <b>mais</b> um pouco, no sentido da seta roxa.':'Girou <b>demais</b>, volte um pouco.'}`)}};
 let turning=false;const turnAng=e=>{const b=$('board').getBoundingClientRect();turnTo(Math.atan2(b.top+b.height/2-e.clientY,e.clientX-b.left-b.width/2)*180/Math.PI)};
@@ -172,7 +177,7 @@ const PH=[
 {n:'Ache o ponto',i:'Agora os dois juntos. Ande primeiro para o lado (<span class="x">x</span>), depois suba (<span class="y">y</span>).',k:5,q(){const x=tens(),y=tens([x]);return {ask:`<p>A minhoca se escondeu em ${xy(x,y)}. Toque nela!</p>`,board:G(),tap:(a,b)=>{B.cross=[a,b];const ok=Math.hypot(a-x,b-y)<=5;if(ok)B.worm=[x,y];return [ok,ok?'Achou a minhoca!':Math.hypot(a-y,b-x)<=8?'Quase! Você trocou o x com o y. O x é para o lado, o y é para cima.':`Você tocou em ${xy(a,b)}. ${Math.abs(a-x)>4?`Vá mais para a ${a<x?'direita':'esquerda'}. `:''}${Math.abs(b-y)>4?`Vá mais para ${b<y?'cima':'baixo'}.`:''}`]}}}},
 {n:'Leia o mapa',i:'Estes são os mapas das fases 7 a 10 do Blockly. Saber ler os números deles é meio caminho andado.',k:6,q(i){const [m,[x,y],w]=READ[i];return {ask:`<p>Onde fica <b>${w}</b> (no círculo vermelho)?</p>`,board:{...boardOf(m),ring:[x,y]},opts:opt4(x,y).map(o=>[xy(...o),o.join()]),ans:v=>v==x+','+y,fb:ok=>ok?'Isso mesmo! Veja as linhas até os números.':'Desça do círculo até os números de baixo: esse é o x. Depois vá do círculo para a esquerda: esse é o y.',after:()=>{B.cross=[x,y]}}}},
 {n:'O giro',i:'O pássaro começa olhando para a <b>direita</b>. O <b>ângulo</b> diz o quanto ele girou a partir daí, e é medido em graus (°).',k:8,q(i){const T=[
- [null,'Arraste o dedo ou o mouse em volta do pássaro, começando na linha tracejada e subindo. Dê uma <b>volta inteira</b> e veja o número mudar!',[0]],
+ [null,'Arraste em volta do pássaro e dê uma <b>volta completa</b>!</p><ul><li>A contagem começa na <b>direita: 0°</b>.</li><li>Gire no sentido <b>contrário ao do relógio</b>.</li><li>O número aumenta <b>de 45 em 45</b>.</li><li>No fim da volta, <b>360° é o mesmo que 0°</b>.</li></ul><p hidden>',[0]],
  [90,'Pense numa pizza cortada em 4 pedaços iguais. Um pedaço é <b>um quarto de volta: 90°</b>. Gire o pássaro até 90°.',[0],'Isso! 90° é um quarto de volta, e o pássaro olha para cima.'],
  [180,'Dois pedaços da pizza são <b>meia volta</b>: 90° + 90° = <b>180°</b>. Gire até lá.',[0,90],'Isso! Com meia volta, ele olha para a esquerda, o contrário do começo.'],
  [270,'Agora <b>três</b> pedaços: 90° + 90° + 90° = <b>270°</b>.',[0,90,180],'Isso! Três quartos de volta, e ele olha para baixo.'],
@@ -222,7 +227,7 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.p)}
 function open(i){stop();$('board').style.touchAction='';st.cur=i;save();nav();ri=!PH[i].m&&!st.done[i]&&st.at[i]?Math.min(Math.round(st.at[i]*PH[i].k),PH[i].k-1):0;qs=[];$('read').textContent='';PH[i].m?mission():round()}
 function flyDemo(a){stop();const b=B.bird,x0=50,s={x:q.board.bird.x,y:q.board.bird.y};let k=0;const f=()=>{k+=calm?24:.8;const r=a*Math.PI/180;b.a=a;b.x=s.x+Math.min(k,24)*Math.cos(r);b.y=s.y+Math.min(k,24)*Math.sin(r);draw();if(k<24)raf=requestAnimationFrame(f)};f()}
 /* ---------- fases de perguntas ---------- */
-function round(){stop();const p=PH[st.cur];q=qs[ri]||(qs[ri]=p.q(ri));q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};if(B.turn)B.turn={...B.turn,seen:new Set([0])};$('read').textContent='';$('board').style.touchAction=B.turn?'none':'';
+function round(){stop();const p=PH[st.cur];q=qs[ri]||(qs[ri]=p.q(ri));q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};if(B.turn)B.turn={...B.turn,n:0,p:0};$('read').textContent='';$('board').style.touchAction=B.turn?'none':'';
  $('prompt').innerHTML=`<h2>${icon(st.cur)}${p.n}</h2><p class="${ri?"later":""}">${p.i}</p><p class="small num">Pergunta ${ri+1} de ${p.k}</p><div id="ask">${q.ask}</div>`;
  $('ctrl').innerHTML=`<div class="opts">${(q.opts||[]).map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join('')}</div><div id="msg" aria-live="polite"></div><div class="row" id="steps">${ri?'<button id="back">Pergunta anterior</button>':''}</div>`;
  if(ri)$('back').onclick=()=>{ri--;round()};
