@@ -46,6 +46,7 @@ button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px)}but
 .msg{border-radius:14px;padding:10px 14px;margin:10px 0}.msg.ok{background:var(--ok)}.msg.no{background:var(--no)}
 .later+.small,#prompt .small{margin-bottom:6px}
 #ask{color-scheme:light;background:var(--sun);color:#12324a;border-radius:14px;padding:12px 16px;font-size:20px;line-height:1.35;font-weight:700}#ask p:last-child{margin:0}#ask b{font-weight:800}#ask ul{margin:0;font-size:18px}#ask .prog{font-size:17px;margin-bottom:0}
+.qn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 10px}.qn span{background:#12324a;color:#fff;font-size:19px;font-weight:700;line-height:1.2;padding:6px 16px 4px;border-radius:20px}.qn div{display:flex;gap:6px}.qn i{width:14px;height:14px;border-radius:50%;background:#cfe0ea}.qn .f{background:#2fa84f}.qn .c{background:#f2870c;outline:3px solid #f9cf9d}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .small{font-size:15px}
 .x{color:light-dark(#b3271e,#ffab9f);font-weight:800}.y{color:light-dark(#1b5fb0,#9dcbff);font-weight:800}
@@ -228,7 +229,7 @@ function open(i){stop();$('board').style.touchAction='';st.cur=i;save();nav();ri
 function flyDemo(a){stop();const b=B.bird,x0=50,s={x:q.board.bird.x,y:q.board.bird.y};let k=0;const f=()=>{k+=calm?24:.8;const r=a*Math.PI/180;b.a=a;b.x=s.x+Math.min(k,24)*Math.cos(r);b.y=s.y+Math.min(k,24)*Math.sin(r);draw();if(k<24)raf=requestAnimationFrame(f)};f()}
 /* ---------- fases de perguntas ---------- */
 function round(){stop();const p=PH[st.cur];q=qs[ri]||(qs[ri]=p.q(ri));q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};if(B.turn)B.turn={...B.turn,n:0,p:0};$('read').textContent='';$('board').style.touchAction=B.turn?'none':'';
- $('prompt').innerHTML=`<h2>${icon(st.cur)}${p.n}</h2><p class="${ri?"later":""}">${p.i}</p><p class="small num">Pergunta ${ri+1} de ${p.k}</p><div id="ask">${q.ask}</div>`;
+ $('prompt').innerHTML=`<h2>${icon(st.cur)}${p.n}</h2><p class="${ri?"later":""}">${p.i}</p><div class="qn num"><span>Pergunta ${ri+1} de ${p.k}</span><div aria-hidden="true">${Array.from({length:p.k},(_,i)=>`<i class="${i<ri?"f":i==ri?"c":""}"></i>`).join("")}</div></div><div id="ask">${q.ask}</div>`;
  $('ctrl').innerHTML=`<div class="opts">${(q.opts||[]).map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join('')}</div><div id="msg" aria-live="polite"></div><div class="row" id="steps">${ri?'<button id="back">Pergunta anterior</button>':''}</div>`;
  if(ri)$('back').onclick=()=>{ri--;round()};
  onTap=q.tap?(x,y)=>{if(q.over)return;const [ok,m]=q.tap(x,y);draw();say(ok,m)}:null;draw()}
