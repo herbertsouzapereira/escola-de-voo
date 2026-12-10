@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escola de voo</title>
-<meta name="claude:search" content="Jogo educativo em português para crianças aprenderem coordenadas x e y, comparações maior e menor, o bloco e, e se/senão. A criança responde tocando num mapa de 0 a 100 e depois monta programas de blocos para levar um pássaro até a minhoca e o ninho. Treino para o jogo do Pássaro do Blockly Games.">
+<meta name="claude:search" content="Jogo educativo em português para crianças aprenderem coordenadas x e y, comparações maior e menor, o bloco e, ângulos e se/senão. A criança responde tocando num mapa de 0 a 100 e depois monta programas de blocos para levar um pássaro até a minhoca e o ninho. Treino para o jogo do Pássaro do Blockly Games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap">
 <style>
 /* VOICE jogo para uma criança de 11 anos: alegre, claro
@@ -99,7 +99,7 @@ const regionOf=cs=>{let r=[0,0,100,100];for(const c of cs){if(c.t=='w')continue;
 function draw(){let h='';
  if(B.shade){const r=regionOf(B.shade);h+=`<rect x="${r[0]}" y="${100-r[3]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="#ffd23f" opacity=".55"/>`}
  if(B.grid)for(let i=10;i<100;i+=10)h+=`<path d="M${i} 0V100M0 ${i}H100" stroke="#dfe3d2" stroke-width=".3"/>`;
- for(let i=10;i<100;i+=10){const l=i%20?2:4;h+=`<path d="M${i} 100v-${l}M0 ${100-i}h${l/2+1}" stroke="#a9ab8f" stroke-width=".4"/>`;if(!(i%20))h+=`<text x="${i+.5}" y="97.6">${i}</text><text x=".6" y="${99-i}">${i}</text>`}
+ if(B.turn)h+=turnArt();else for(let i=10;i<100;i+=10){const l=i%20?2:4;h+=`<path d="M${i} 100v-${l}M0 ${100-i}h${l/2+1}" stroke="#a9ab8f" stroke-width=".4"/>`;if(!(i%20))h+=`<text x="${i+.5}" y="97.6">${i}</text><text x=".6" y="${99-i}">${i}</text>`}
  for(const w of B.walls||[])h+=`<path d="M${w[0]} ${100-w[1]}L${w[2]} ${100-w[3]}" stroke="#ccccb8" stroke-width="2.6" stroke-linecap="round"/>`;
  if(B.nest)h+=`<use href="#nest" x="${B.nest[0]}" y="${100-B.nest[1]}"/>`;
  if(B.worm&&!(B.bird&&B.bird.has))h+=`<use href="#worm" x="${B.worm[0]}" y="${100-B.worm[1]}"/>`;
@@ -111,6 +111,19 @@ function draw(){let h='';
   h+=`<circle cx="${x}" cy="${100-y}" r="1.4" fill="#12324a"/>`}
  if(B.cur)h+=`<path d="M${B.cur[0]-3} ${100-B.cur[1]}h6m-3-3v6" stroke="#d23f2d" stroke-width=".8"/>`;
  $('layer').innerHTML=h}
+function turnArt(){const t=B.turn,P=(a,d)=>{const v=a*Math.PI/180;return [50+d*Math.cos(v),50-d*Math.sin(v)]},[ex,ey]=P(t.a,28);let o=`<circle cx="50" cy="50" r="28" fill="#f3f8ea" stroke="#ccccb8" stroke-width=".8"/>`;
+ if(t.a)o+=`<path d="M50 50H78A28 28 0 ${t.a>180?1:0} 0 ${ex} ${ey}Z" fill="#ffd23f"/><path d="M78 50A28 28 0 ${t.a>180?1:0} 0 ${ex} ${ey}" fill="none" stroke="#995ba5" stroke-width="1.8"/><path d="M-2.6-3.4 1.4 0-2.6 3.4Z" fill="#995ba5" transform="translate(${ex} ${ey}) rotate(${-t.a-90})"/>`;
+ for(let k=0;k<360;k+=45){const [x1,y1]=P(k,27),[x2,y2]=P(k,31),[x,y]=P(k,37.5);o+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#12324a" stroke-width=".7"/>`;if(t.labels.includes(k))o+=`<text x="${x}" y="${y+1.6}" style="text-anchor:middle;font-size:4.6px;fill:#12324a">${k}°</text>`}
+ o+=`<path d="M50 50H78" stroke="#12324a" stroke-width=".8" stroke-dasharray="2 1.4"/><path d="M50 50L${ex} ${ey}" stroke="#d23f2d" stroke-width="1"/><text x="4" y="11" style="font-size:9px;fill:#995ba5">${t.hide?'?':t.a+'°'}</text>`;return o}
+const turnTo=a=>{const t=B.turn;t.a=(Math.round(a/15)*15+360)%360;t.hide=q.hidden;B.bird.a=t.a;t.seen.add(Math.round(t.a/45)%8);draw();
+ if(q.target==null&&!q.over){if(t.seen.size>7)say(true,'Você deu a volta inteira! O número do ângulo conta <b>o quanto o pássaro girou</b>: começa em 0°, na direita, e cresce girando para cima. A volta toda tem 360°, e aí ele está no começo de novo.');else $('read').textContent=`Lados visitados: ${t.seen.size} de 8`}};
+const turnCheck=()=>{const t=B.turn;if(q.over||q.target==null)return;const d=t.a-q.target;t.hide=false;
+ if(Math.abs(d)<=(q.hidden?15:0)){B.bird.a=t.a=q.target;draw();say(true,q.good)}else{draw();say(false,`O pássaro girou ${t.a}°. ${d<0?'Precisa girar <b>mais</b> um pouco, no sentido da seta roxa.':'Girou <b>demais</b>, volte um pouco.'}`)}};
+let turning=false;const turnAng=e=>{const b=$('board').getBoundingClientRect();turnTo(Math.atan2(b.top+b.height/2-e.clientY,e.clientX-b.left-b.width/2)*180/Math.PI)};
+$('board').addEventListener('pointerdown',e=>{if(!B.turn||q.over)return;turning=true;try{$('board').setPointerCapture(e.pointerId)}catch(x){}turnAng(e)});
+$('board').addEventListener('pointermove',e=>{if(turning&&B.turn&&!q.over)turnAng(e)});
+for(const n of ['pointerup','pointercancel'])$('board').addEventListener(n,()=>{if(turning&&B.turn)turnCheck();turning=false});
+$('board').addEventListener('keydown',e=>{if(!B.turn||q.over)return;const d={ArrowLeft:15,ArrowUp:15,ArrowRight:-15,ArrowDown:-15}[e.key];if(d){e.preventDefault();turnTo(B.turn.a+d)}else if(e.key=='Enter')turnCheck()});
 let onTap=null;
 $('board').addEventListener('click',e=>{const r=$('board').getBoundingClientRect(),k=$('board').clientWidth,o=(r.width-k)/2,f=v=>Math.max(0,Math.min(100,Math.round(v*100/k)));B.cur=null;onTap&&onTap(f(e.clientX-r.left-o),100-f(e.clientY-r.top-o))});
 $('board').addEventListener('keydown',e=>{const d={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!onTap)return;
@@ -158,7 +171,17 @@ const PH=[
 {n:'O x e o y',i:`O <span class="x">x</span> diz o quanto ir para a <b>direita</b>. O <span class="y">y</span> diz o quanto <b>subir</b>. Os dois começam no canto de baixo, à esquerda.`,k:6,q(i){const k=i<3?'x':'y',v=tens(),cur={};return {ask:`<p>Toque em qualquer lugar onde <b class="${k}">${k} = ${v}</b>.</p>`,board:G(),tap:(x,y)=>{const g=k=='x'?x:y;B.cross=[x,y,k];const ok=Math.abs(g-v)<=3;return [ok,ok?`Isso! ${k=='x'?'Toda essa linha em pé tem o mesmo x.':'Toda essa linha deitada tem o mesmo y.'}`:`Aí o ${k} é ${g}. Você precisa ir mais para ${k=='x'?(g<v?'a direita':'a esquerda'):(g<v?'cima':'baixo')}.`]}}}},
 {n:'Ache o ponto',i:'Agora os dois juntos. Ande primeiro para o lado (<span class="x">x</span>), depois suba (<span class="y">y</span>).',k:5,q(){const x=tens(),y=tens([x]);return {ask:`<p>A minhoca se escondeu em ${xy(x,y)}. Toque nela!</p>`,board:G(),tap:(a,b)=>{B.cross=[a,b];const ok=Math.hypot(a-x,b-y)<=5;if(ok)B.worm=[x,y];return [ok,ok?'Achou a minhoca!':Math.hypot(a-y,b-x)<=8?'Quase! Você trocou o x com o y. O x é para o lado, o y é para cima.':`Você tocou em ${xy(a,b)}. ${Math.abs(a-x)>4?`Vá mais para a ${a<x?'direita':'esquerda'}. `:''}${Math.abs(b-y)>4?`Vá mais para ${b<y?'cima':'baixo'}.`:''}`]}}}},
 {n:'Leia o mapa',i:'Estes são os mapas das fases 7 a 10 do Blockly. Saber ler os números deles é meio caminho andado.',k:6,q(i){const [m,[x,y],w]=READ[i];return {ask:`<p>Onde fica <b>${w}</b> (no círculo vermelho)?</p>`,board:{...boardOf(m),ring:[x,y]},opts:opt4(x,y).map(o=>[xy(...o),o.join()]),ans:v=>v==x+','+y,fb:ok=>ok?'Isso mesmo! Veja as linhas até os números.':'Desça do círculo até os números de baixo: esse é o x. Depois vá do círculo para a esquerda: esse é o y.',after:()=>{B.cross=[x,y]}}}},
-{n:'Direções',i:'A direção é um ângulo: <b>0°</b> é para a direita, e o número cresce girando para cima.',k:5,q(i){if(!i||!dirs.length)dirs=shuf([45,135,225,315,90,180,270]).slice(0,5);const a=dirs[i],r=a*Math.PI/180,w=[Math.round(50+34*Math.cos(r)),Math.round(50+34*Math.sin(r))];return {ask:`<p>Qual direção leva o pássaro até a minhoca?</p>${i<2?compass():'<p class="small">Agora sem a rosa dos ventos. Lembre: 0° é direita, 90° é cima.</p>'}`,board:{bird:{x:50,y:50,a:0},worm:w},opts:shuf([a,(a+180)%360,(a+90)%360,(a+270)%360]).map(v=>[v+'°',v]),ans:v=>v==a,fb:(ok,v)=>`${v}° vai para ${v==0||v==180?'a ':''}${NAMES[v]}. ${ok?'Pegou!':'A minhoca está em outro lado.'}`,after:(ok,v)=>flyDemo(v),wrong:v=>flyDemo(v)}}},
+{n:'O giro',i:'O pássaro começa olhando para a <b>direita</b>. O <b>ângulo</b> diz o quanto ele girou a partir daí, e é medido em graus (°).',k:8,q(i){const T=[
+ [null,'Arraste o dedo ou o mouse em volta do pássaro, começando na linha tracejada e subindo. Dê uma <b>volta inteira</b> e veja o número mudar!',[0]],
+ [90,'Pense numa pizza cortada em 4 pedaços iguais. Um pedaço é <b>um quarto de volta: 90°</b>. Gire o pássaro até 90°.',[0],'Isso! 90° é um quarto de volta, e o pássaro olha para cima.'],
+ [180,'Dois pedaços da pizza são <b>meia volta</b>: 90° + 90° = <b>180°</b>. Gire até lá.',[0,90],'Isso! Com meia volta, ele olha para a esquerda, o contrário do começo.'],
+ [270,'Agora <b>três</b> pedaços: 90° + 90° + 90° = <b>270°</b>.',[0,90,180],'Isso! Três quartos de volta, e ele olha para baixo.'],
+ [45,'E se cortar um pedaço de 90° bem no meio? Cada metade tem <b>45°</b>. Gire até 45°.',[0,90,180,270],'Isso! 45° fica na diagonal, entre a direita e cima.'],
+ [135,'Um pedaço inteiro mais uma metade: 90° + 45° = <b>135°</b>.',[0,45,90,180,270],'Isso! Passou de cima e foi mais uma metade.'],
+ [225,'Agora o número está escondido! Gire até <b>225°</b>. Pista: meia volta (180°) e mais uma metade (45°).',[0,90,180,270],'Muito bem! 180° + 45° = 225°, para a esquerda e para baixo.',1],
+ [315,'A última, sem pista: gire até <b>315°</b>.',[0,90,180,270],'Você entendeu o giro! 270° + 45° = 315°, para a direita e para baixo.',1]][i];
+ return {ask:`<p>${T[1]}</p>`,target:T[0],good:T[3],hidden:!!T[4],board:{bird:{x:50,y:50,a:0},turn:{a:0,labels:T[2],hide:!!T[4]}}}}},
+{n:'Direções',i:'No Blockly, o ângulo se chama <b>direção</b>. Lembre do giro: <b>0°</b> é para a direita, e o número cresce girando para cima.',k:5,q(i){if(!i||!dirs.length)dirs=shuf([45,135,225,315,90,180,270]).slice(0,5);const a=dirs[i],r=a*Math.PI/180,w=[Math.round(50+34*Math.cos(r)),Math.round(50+34*Math.sin(r))];return {ask:`<p>Qual direção leva o pássaro até a minhoca?</p>${i<2?compass():'<p class="small">Agora sem a rosa dos ventos. Lembre: 0° é direita, 90° é cima.</p>'}`,board:{bird:{x:50,y:50,a:0},worm:w},opts:shuf([a,(a+180)%360,(a+90)%360,(a+270)%360]).map(v=>[v+'°',v]),ans:v=>v==a,fb:(ok,v)=>`${v}° vai para ${v==0||v==180?'a ':''}${NAMES[v]}. ${ok?'Pegou!':'A minhoca está em outro lado.'}`,after:(ok,v)=>flyDemo(v),wrong:v=>flyDemo(v)}}},
 {n:'Maior ou menor',i:'<b>&lt;</b> é “menor que” e <b>&gt;</b> é “maior que”. A boca aberta fica sempre virada para o número maior: 20 &lt; 50 e 80 &gt; 50.',k:7,q(i){if(i==3||i==6)return tfQ(W,{x:rnd(20,60),y:rnd(30,80),has:i==3});const k=i%2?'y':'x',n=pick([30,50,70]),s={x:off(k=='x'?n:0),y:off(k=='y'?n:0),has:false};return tfQ({t:k,op:pick(['<','>']),n},s)}},
 {n:'Onde é verdade?',i:'Uma comparação divide o mapa em dois. Com <span class="x">x</span>, divide em esquerda e direita. Com <span class="y">y</span>, em baixo e cima.',k:6,q(i){const n=pick([30,50,70]),k=i%2?'y':'x',c={t:k,op:pick(['<','>']),n};return i<3?tapRegion(c,[c]):shadeQ([c],[X('<',n),X('>',n),Y('<',n),Y('>',n)])}},
 {n:'O bloco “e”',i:'O bloco <b>e</b> só é verdadeiro quando as <b>duas</b> frases são verdadeiras ao mesmo tempo. Assim você escolhe só um cantinho do mapa.',k:6,q(i){const cs=[X(pick(['<','>']),50),Y(pick(['<','>']),50)];if(i<2)return tapRegion(E(...cs),cs);if(i<4)return shadeQ(cs,[E(X('<',50),Y('<',50)),E(X('>',50),Y('<',50)),E(X('<',50),Y('>',50)),E(X('>',50),Y('>',50))]);return tfQ(E(W,X(pick(['<','>']),50)),{...birdAt(),has:i==5})}},
@@ -169,8 +192,9 @@ const PH=[
 {n:'Treino para a fase 9 do Blockly',m:M9,rows:3,max:6,and:1,i:'A parede inclinada está no caminho. Dê a volta nela na ida e na volta.',h:['Toque na ponta direita da parede inclinada e veja o x e o y dela. O pássaro precisa passar a mais de 6 de distância.','Na ida: desça, depois vá para a esquerda. Em que y é bom virar? Não esqueça de dizer que ele ainda não tem minhocas.','Na volta: direita, sobe, esquerda. Em cada virada, veja qual número acabou de mudar, e use a direção de 15 em 15 graus.']},
 {n:'Treino para a fase 10 do Blockly',m:M10,rows:4,max:7,and:1,i:'O ninho é o ponto de partida. Dê a volta na parede, pegue a minhoca e volte.',h:['Divida em duas viagens: a ida (não tem minhocas) e a volta (tem). Escreva primeiro só a ida e teste.','Na ida são três trechos: direita, cima, esquerda. Se uma frase continua verdadeira quando não devia, suba a outra frase na lista.','Quando as frases “não tem minhocas e…” ficam em cima, o que sobra embaixo é só a volta. Nela, descer vem antes de ir para a esquerda.']}];
 /* ---------- estado ---------- */
-let st={cur:0,done:{},prog:{},at:{}};
-try{const o=JSON.parse(localStorage.getItem('escola-de-voo'));if(o&&o.done)st={...st,...o}}catch(e){}
+let st={v:2,cur:0,done:{},prog:{},at:{}};
+const mig=o=>{if(!o||!o.done||o.v==2)return o;const up=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[+k>2?+k+1:k,v]));return {...o,v:2,cur:o.cur>2?o.cur+1:o.cur,done:up(o.done),prog:up(o.prog),at:up(o.at)}};
+try{const o=mig(JSON.parse(localStorage.getItem('escola-de-voo')));if(o&&o.done)st={...st,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem('escola-de-voo',JSON.stringify(st))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>st);
 let raf=0,q,ri=0,qs=[];
@@ -181,6 +205,7 @@ const ICON=[
 `<path d="M4 20H20" stroke="${RED}"/>${ARR(20,20,0,RED)}<path d="M4 20V4" stroke="${BLU}"/>${ARR(4,4,-90,BLU)}<circle cx="13" cy="11" r="2.4" fill="#12324a"/>`,
 `<circle cx="12" cy="12" r="9" stroke="${RED}" fill="#fff"/><circle cx="12" cy="12" r="4.6" stroke="${RED}"/><circle cx="12" cy="12" r="1.6" fill="${RED}"/>`,
 `<path d="M2.500 6 9 3.500 15 6 21.500 3.500V18L15 20.500 9 18 2.500 20.500Z" fill="#cdeaa8" stroke="#2f6b34" stroke-width="1.5"/><path d="M9 3.500V18M15 6V20.500" stroke="#2f6b34" stroke-width="1.5"/><path d="M5 15 8 11M12 12 18 9" stroke="${RED}" stroke-dasharray="1.500 2.500" stroke-width="1.700"/>`,
+`<path d="M6 19H21A15 15 0 0 0 8.500 4.300L6 19Z" fill="${YEL}" stroke="none"/><path d="M21 19H6L8.200 6" stroke="#12324a" stroke-width="2"/><path d="M19.500 15A13 13 0 0 0 10.500 5.200" stroke="${PUR}" stroke-width="2.600"/>${ARR(9.300,4.900,-165,PUR)}<circle cx="6" cy="19" r="2.200" fill="${RED}"/>`,
 `<circle cx="12" cy="12" r="9.500" stroke="${PUR}" fill="#f6ebf9"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2" stroke="${PUR}" stroke-width="1.500"/><path d="M16.800 7.200 13.800 13.800 10.200 10.200Z" fill="${RED}"/><path d="M7.200 16.800 13.800 13.800 10.200 10.200Z" fill="#12324a"/>`,
 `<path d="M9.500 5 2.500 12 9.500 19" stroke="${BLU}" stroke-width="3"/><path d="M14.500 5 21.500 12 14.500 19" stroke="${RED}" stroke-width="3"/>`,
 `<path d="M3.500 3.500H12V20.500H3.500Z" fill="${YEL}"/><rect x="3.500" y="3.500" width="17" height="17" rx="1" stroke="#12324a" stroke-width="1.700"/><path d="M12 3.500V20.500" stroke="#12324a" stroke-width="1.700"/><path d="M5.500 12 7.200 14 10 9.800" stroke="#12324a" stroke-width="1.700"/>`,
@@ -194,17 +219,17 @@ const ICON=[
 const icon=i=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[i]}</svg>`;
 function nav(){$('nav').innerHTML=PH.map((p,i)=>{const d=st.done[i],f=d?1:st.at[i]||0,k=d?'done':f?'doing':'todo',t=d?'completa':f?Math.round(f*100)+'% feita':'ainda não jogada';return `<button data-p="${i}" class="${k}" ${i==st.cur?'aria-current="step"':''} title="${p.n} (${t})" aria-label="Fase ${i+1}: ${p.n}, ${t}"><span class="ring" style="--f:${f}"><span class="disc">${icon(i)}</span>${d?'<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1f8a3b" stroke="#fff" stroke-width="2"/><path d="M5.5 10.5 8.700 13.500 14.500 7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span class="no">${i+1}</span></button>`}).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.p)};
-function open(i){stop();st.cur=i;save();nav();ri=!PH[i].m&&!st.done[i]&&st.at[i]?Math.min(Math.round(st.at[i]*PH[i].k),PH[i].k-1):0;qs=[];$('read').textContent='';PH[i].m?mission():round()}
+function open(i){stop();$('board').style.touchAction='';st.cur=i;save();nav();ri=!PH[i].m&&!st.done[i]&&st.at[i]?Math.min(Math.round(st.at[i]*PH[i].k),PH[i].k-1):0;qs=[];$('read').textContent='';PH[i].m?mission():round()}
 function flyDemo(a){stop();const b=B.bird,x0=50,s={x:q.board.bird.x,y:q.board.bird.y};let k=0;const f=()=>{k+=calm?24:.8;const r=a*Math.PI/180;b.a=a;b.x=s.x+Math.min(k,24)*Math.cos(r);b.y=s.y+Math.min(k,24)*Math.sin(r);draw();if(k<24)raf=requestAnimationFrame(f)};f()}
 /* ---------- fases de perguntas ---------- */
-function round(){stop();const p=PH[st.cur];q=qs[ri]||(qs[ri]=p.q(ri));q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};
+function round(){stop();const p=PH[st.cur];q=qs[ri]||(qs[ri]=p.q(ri));q.over=false;B={...q.board,bird:q.board.bird&&{...q.board.bird}};if(B.turn)B.turn={...B.turn,seen:new Set([0])};$('read').textContent='';$('board').style.touchAction=B.turn?'none':'';
  $('prompt').innerHTML=`<h2>${icon(st.cur)}${p.n}</h2><p class="${ri?"later":""}">${p.i}</p><p class="small num">Pergunta ${ri+1} de ${p.k}</p><div id="ask">${q.ask}</div>`;
  $('ctrl').innerHTML=`<div class="opts">${(q.opts||[]).map((o,i)=>`<button data-o="${i}">${o[0]}</button>`).join('')}</div><div id="msg" aria-live="polite"></div><div class="row" id="steps">${ri?'<button id="back">Pergunta anterior</button>':''}</div>`;
  if(ri)$('back').onclick=()=>{ri--;round()};
  onTap=q.tap?(x,y)=>{if(q.over)return;const [ok,m]=q.tap(x,y);draw();say(ok,m)}:null;draw()}
 function say(ok,m){$('msg').innerHTML=`<div class="msg ${ok?'ok':'no'}">${m}</div>`;if(ok){q.over=true;advance((ri+1)/PH[st.cur].k);$('steps').insertAdjacentHTML('beforeend','<button class="go" id="next">'+(ri+1<PH[st.cur].k?'Próxima pergunta':'Terminar a fase')+'</button>');$('next').onclick=next;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}}
 function next(){ri++;if(ri<PH[st.cur].k)return round();finish()}
-function finish(){stop();st.done[st.cur]=1;save();nav();onTap=null;const last=st.cur==PH.length-1,all=PH.every((p,i)=>st.done[i]);
+function finish(){stop();$('board').style.touchAction='';st.done[st.cur]=1;save();nav();onTap=null;const last=st.cur==PH.length-1,all=PH.every((p,i)=>st.done[i]);
  B={nest:[50,40],bird:{x:50,y:62,a:90,has:true},walls:[]};draw();$('read').textContent='';
  $('prompt').innerHTML=all||last?`<h2>${all?'Você está pronta para o Blockly!':'Último treino completo!'}</h2><p>Nas fases 7 a 10 os mapas são outros, mas o jeito de pensar é o mesmo:</p><ol><li>Desenhe o caminho com o dedo e conte os trechos.</li><li>Para cada trecho, diga a direção.</li><li>Para cada virada, pergunte: o que mudou? O x, o y ou a minhoca?</li><li>Escreva uma frase “se” para cada trecho. O último fica no “senão”.</li></ol><p>No Blockly, clique na engrenagem azul do bloco “se” para ganhar mais “senão se”.</p><p><a href="https://blockly.games/bird?lang=pt-br&level=7">Abrir a fase 7 do Blockly</a></p>`:`<h2>Fase completa!</h2><p>Você terminou “${PH[st.cur].n}”.</p>`;
  $('ctrl').innerHTML=`<div class="row"><button id="rp">Treinar de novo</button>${last?'':`<button class="go" id="nx">Ir para: ${PH[st.cur+1].n}</button>`}</div>`;
@@ -244,6 +269,6 @@ function end(r){stop();running=false;advance(S.has&&map.worm?.6:.25);const at=S.
  if(r=='win'){st.done[st.cur]=1;save();nav();note=`<div class="msg ok"><b>Chegou ao ninho!</b> ${PH[st.cur].and&&!P.rows.some(q=>hasE(q.c))?'E você conseguiu sem o bloco “e”. Quer tentar uma versão com ele também?':'Seu programa funcionou.'}</div><button class="go" id="fin">Continuar</button>`}
  else{note=`<div class="msg no"><b>${r=='wall'?'Bateu na parede':r=='out'?'Saiu do mapa':'O pássaro se perdeu e ficou voando sem chegar'}</b> em ${pos}. Quem mandava nessa hora era ${who}, direção ${S.a}°. ${P.rows.some(q=>bad(q.c))?'Há um espaço vazio numa frase, e vazio conta como falso.':r=='loop'?'Duas frases devem estar brigando: uma leva para um lado e a outra traz de volta.':'Ele devia ter virado antes? Ou outra frase devia mandar aí?'}</div>`}
  edit();S.n=0;live();if($('fin'))$('fin').onclick=finish;$('msg').scrollIntoView({block:'nearest'})}
-const boot=d=>{if(d&&d.done)st={...st,...d};open(PH[st.cur]?st.cur:0)};
+const boot=d=>{if(d&&d.done)st={...st,...mig(d)};open(PH[st.cur]?st.cur:0)};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script></body></html>
